@@ -1,0 +1,169 @@
+-- حذف دیتابیس قدیمی اگر وجود دارد
+DROP DATABASE IF EXISTS almas_messenger;
+
+-- ایجاد دیتابیس جدید
+CREATE DATABASE almas_messenger;
+USE almas_messenger;
+
+-- جدول کاربران
+CREATE TABLE users (
+    id INT PRIMARY KEY AUTO_INCREMENT,
+    phone VARCHAR(15) UNIQUE NOT NULL,
+    username VARCHAR(50) NOT NULL,
+    password VARCHAR(255) NOT NULL,
+    avatar VARCHAR(255) DEFAULT 'default-avatar.png',
+    bio TEXT,
+    is_online BOOLEAN DEFAULT FALSE,
+    last_seen TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- جدول دوستان
+CREATE TABLE friends (
+    id INT PRIMARY KEY AUTO_INCREMENT,
+    user_id INT NOT NULL,
+    friend_id INT NOT NULL,
+    status ENUM('pending', 'accepted', 'blocked') DEFAULT 'pending',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+    FOREIGN KEY (friend_id) REFERENCES users(id) ON DELETE CASCADE,
+    UNIQUE KEY unique_friendship (user_id, friend_id)
+);
+
+-- جدول گروه‌ها
+CREATE TABLE groups (
+    id INT PRIMARY KEY AUTO_INCREMENT,
+    name VARCHAR(100) NOT NULL,
+    description TEXT,
+    owner_id INT NOT NULL,
+    type ENUM('group', 'channel') DEFAULT 'group',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (owner_id) REFERENCES users(id) ON DELETE CASCADE
+);
+
+-- جدول اعضای گروه
+CREATE TABLE group_members (
+    group_id INT NOT NULL,
+    user_id INT NOT NULL,
+    joined_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (group_id, user_id),
+    FOREIGN KEY (group_id) REFERENCES groups(id) ON DELETE CASCADE,
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+
+-- جدول پیام‌های خصوصی
+CREATE TABLE messages (
+    id INT PRIMARY KEY AUTO_INCREMENT,
+    sender_id INT NOT NULL,
+    receiver_id INT NOT NULL,
+    message TEXT,
+    file_path VARCHAR(255),
+    file_type VARCHAR(50),
+    is_read BOOLEAN DEFAULT FALSE,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (sender_id) REFERENCES users(id) ON DELETE CASCADE,
+    FOREIGN KEY (receiver_id) REFERENCES users(id) ON DELETE CASCADE,
+    INDEX idx_conversation (sender_id, receiver_id, created_at)
+);
+
+-- جدول پیام‌های گروهی
+CREATE TABLE group_messages (
+    id INT PRIMARY KEY AUTO_INCREMENT,
+    group_id INT NOT NULL,
+    sender_id INT NOT NULL,
+    message TEXT,
+    file_path VARCHAR(255),
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (group_id) REFERENCES groups(id) ON DELETE CASCADE,
+    FOREIGN KEY (sender_id) REFERENCES users(id) ON DELETE CASCADE,
+    INDEX idx_group_messages (group_id, created_at)
+);
+
+-- درج کاربران نمونه (رمز عبور: 123456)
+INSERT INTO users (phone, username, password, is_online) VALUES 
+('09123456789', 'احمد رضایی', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 1),
+('09876543210', 'سارا محمدی', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 0),
+('09111222333', 'علی کریمی', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 0);
+
+-- افزودن دوستان (فرض می‌کنیم کاربر 1 با دیگران دوست است)
+INSERT INTO friends (user_id, friend_id, status) VALUES 
+(1, 2, 'accepted'),
+(1, 3, 'accepted');
+
+-- درج یک گروه نمونه
+INSERT INTO groups (name, description, owner_id, type) VALUES 
+('گروه توسعه', 'بحث درباره پروژه', 1, 'group');
+
+-- افزودن کاربر 1 و 2 به گروه
+INSERT INTO group_members (group_id, user_id) VALUES 
+(1, 1),
+(1, 2);
+
+-- درج پیام نمونه
+INSERT INTO messages (sender_id, receiver_id, message) VALUES 
+(1, 2, 'سلام سارا! چطوری؟'),
+(2, 1, 'سلام احمد! خوبم ممنون. تو چطوری؟');
+
+INSERT INTO group_messages (group_id, sender_id, message) VALUES 
+(1, 1, 'سلام به همه! جلسه امروس ساعت ۳'),
+(1, 2, 'باشه! آنلاین هستم');
+-- جدول پیام‌ها (در صورت وجود ندارد)
+CREATE TABLE IF NOT EXISTS `messages` (
+    `id` INT PRIMARY KEY AUTO_INCREMENT,
+    `sender_id` INT NOT NULL,
+    `receiver_id` INT NOT NULL,
+    `message` TEXT,
+    `file_path` VARCHAR(255),
+    `file_type` ENUM('image','video','audio','file') DEFAULT NULL,
+    `is_read` BOOLEAN DEFAULT FALSE,
+    `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (`sender_id`) REFERENCES `users`(`id`) ON DELETE CASCADE,
+    FOREIGN KEY (`receiver_id`) REFERENCES `users`(`id`) ON DELETE CASCADE,
+    INDEX idx_conversation (`sender_id`, `receiver_id`),
+    INDEX idx_created (`created_at`)
+);
+
+-- جدول دوستان (مخاطبین)
+CREATE TABLE IF NOT EXISTS `friends` (
+    `id` INT PRIMARY KEY AUTO_INCREMENT,
+    `user_id` INT NOT NULL,
+    `friend_id` INT NOT NULL,
+    `status` ENUM('pending','accepted','blocked') DEFAULT 'pending',
+    `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (`user_id`) REFERENCES `users`(`id`) ON DELETE CASCADE,
+    FOREIGN KEY (`friend_id`) REFERENCES `users`(`id`) ON DELETE CASCADE,
+    UNIQUE KEY unique_friendship (`user_id`, `friend_id`)
+);
+
+-- جدول گروه‌ها
+CREATE TABLE IF NOT EXISTS `groups` (
+    `id` INT PRIMARY KEY AUTO_INCREMENT,
+    `name` VARCHAR(100) NOT NULL,
+    `description` TEXT,
+    `owner_id` INT NOT NULL,
+    `type` ENUM('group', 'channel') DEFAULT 'group',
+    `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (`owner_id`) REFERENCES `users`(`id`) ON DELETE CASCADE
+);
+
+-- اعضای گروه
+CREATE TABLE IF NOT EXISTS `group_members` (
+    `group_id` INT NOT NULL,
+    `user_id` INT NOT NULL,
+    `joined_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (`group_id`, `user_id`),
+    FOREIGN KEY (`group_id`) REFERENCES `groups`(`id`) ON DELETE CASCADE,
+    FOREIGN KEY (`user_id`) REFERENCES `users`(`id`) ON DELETE CASCADE
+);
+
+-- پیام‌های گروه
+CREATE TABLE IF NOT EXISTS `group_messages` (
+    `id` INT PRIMARY KEY AUTO_INCREMENT,
+    `group_id` INT NOT NULL,
+    `sender_id` INT NOT NULL,
+    `message` TEXT,
+    `file_path` VARCHAR(255),
+    `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (`group_id`) REFERENCES `groups`(`id`) ON DELETE CASCADE,
+    FOREIGN KEY (`sender_id`) REFERENCES `users`(`id`) ON DELETE CASCADE
+);

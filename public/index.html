@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>الماس پیام رسان</title>
+    
+    <!-- استفاده از فایل محلی Tailwind CSS -->
+     <link href="css/all.min.css" rel="stylesheet">
+       
+    
+    <!-- استفاده از فایل محلی Font Awesome -->
+    <link href="fonts/fontawesome.min.css" rel="stylesheet">
+    <link href="fonts/solid.min.css" rel="stylesheet">
+    
+    <style>
+        /* استایل‌های اضافی در صورت نیاز */
+        @keyframes spin {
+            from {
+                transform: rotate(0deg);
+            }
+            to {
+                transform: rotate(360deg);
+            }
+        }
+        .animate-spin {
+            animation: spin 1s linear infinite;
+        }
+    </style>
+    
+    <script>
+        // بررسی آیا کاربر لاگین کرده
+        const user = localStorage.getItem('user');
+        if(user) {
+            window.location.href = 'chat.html';
+        } else {
+            window.location.href = 'login.html';
+        }
+    </script>
+</head>
+<body>
+    <div class="min-h-screen flex items-center justify-center">
+        <div class="text-center">
+            <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-purple-500 mx-auto"></div>
+            <p class="mt-4 text-gray-600">در حال انتقال...</p>
+        </div>
+    </div>
+</body>
+</html>

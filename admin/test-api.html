@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Test Users API</title>
+    <meta charset="UTF-8">
+</head>
+<body>
+    <h2>Test Users API</h2>
+    <button onclick="testUsers()">Test Get Users</button>
+    <button onclick="testStats()">Test Get Stats</button>
+    <pre id="result"></pre>
+    
+    <script>
+        async function testUsers() {
+            document.getElementById('result').innerHTML = 'Loading...';
+            try {
+                const res = await fetch('api/admin-users.php?action=list');
+                const data = await res.json();
+                document.getElementById('result').innerHTML = JSON.stringify(data, null, 2);
+            } catch(e) {
+                document.getElementById('result').innerHTML = 'Error: ' + e.message;
+            }
+        }
+        
+        async function testStats() {
+            document.getElementById('result').innerHTML = 'Loading...';
+            try {
+                const res = await fetch('api/admin-users.php?action=stats');
+                const data = await res.json();
+                document.getElementById('result').innerHTML = JSON.stringify(data, null, 2);
+            } catch(e) {
+                document.getElementById('result').innerHTML = 'Error: ' + e.message;
+            }
+        }
+    </script>
+</body>
+</html>

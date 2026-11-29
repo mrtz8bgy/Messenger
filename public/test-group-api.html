@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Test Edit Group Message</title>
+    <script src="js/jquery-3.6.0.min.js"></script>
+</head>
+<body>
+    <h2>Test Edit Group Message API</h2>
+    <div>
+        <p>User ID: <span id="userId"></span></p>
+        <input type="number" id="messageId" placeholder="Message ID">
+        <input type="text" id="newMessage" placeholder="New Message" style="width: 300px;">
+        <button onclick="testEditMessage()">Edit Message</button>
+    </div>
+    <h3>Response:</h3>
+    <pre id="result"></pre>
+    
+    <script>
+        const userData = localStorage.getItem('user');
+        let userId = 1;
+        if (userData) {
+            const user = JSON.parse(userData);
+            userId = user.id;
+            $('#userId').text(userId + ' - ' + user.username);
+        }
+        
+        async function testEditMessage() {
+            const messageId = $('#messageId').val();
+            const newMessage = $('#newMessage').val();
+            
+            if (!messageId || !newMessage) {
+                alert('Please enter Message ID and New Message');
+                return;
+            }
+            
+            const result = $('#result');
+            result.html('Sending...');
+            
+            try {
+                const res = await fetch('../backend/api/groups.php?action=editMessage', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ 
+                        message_id: messageId, 
+                        message: newMessage,
+                        user_id: userId
+                    })
+                });
+                const data = await res.json();
+                result.html(JSON.stringify(data, null, 2));
+            } catch(e) {
+                result.html('Error: ' + e.message);
+            }
+        }
+    </script>
+</body>
+</html>

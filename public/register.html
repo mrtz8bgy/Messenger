@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ثبت نام - پیام رسان الماس</title>
+    <link rel="stylesheet" href="css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Tahoma', 'Segoe UI', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        
+        .register-card {
+            background: rgba(255, 255, 255, 0.96);
+            backdrop-filter: blur(10px);
+            border-radius: 32px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            width: 100%;
+            max-width: 500px;
+            padding: 40px 32px;
+            animation: slideUp 0.5s ease-out;
+        }
+        
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .logo {
+            text-align: center;
+            margin-bottom: 32px;
+        }
+        
+        .logo-circle {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 16px;
+            box-shadow: 0 10px 25px -5px rgba(102, 126, 234, 0.3);
+        }
+        
+        .logo-circle i {
+            font-size: 40px;
+            color: white;
+        }
+        
+        h1 {
+            font-size: 28px;
+            color: #1a1a2e;
+            margin-bottom: 8px;
+        }
+        
+        .subtitle {
+            color: #64748b;
+            font-size: 14px;
+        }
+        
+        .input-group {
+            margin-bottom: 20px;
+            position: relative;
+        }
+        
+        .input-group i {
+            position: absolute;
+            right: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #94a3b8;
+            font-size: 18px;
+        }
+        
+        .input-group input {
+            width: 100%;
+            padding: 14px 48px 14px 16px;
+            border: 2px solid #e2e8f0;
+            border-radius: 20px;
+            font-size: 15px;
+            transition: all 0.3s;
+            direction: ltr;
+            font-family: inherit;
+        }
+        
+        .input-group input:focus {
+            outline: none;
+            border-color: #8b5cf6;
+            box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.1);
+        }
+        
+        .input-group input::placeholder {
+            color: #cbd5e1;
+        }
+        
+        button {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #8b5cf6 0%, #d946ef 100%);
+            color: white;
+            border: none;
+            border-radius: 24px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 8px;
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px -5px rgba(139, 92, 246, 0.4);
+        }
+        
+        button:active {
+            transform: translateY(0);
+        }
+        
+        .login-link {
+            text-align: center;
+            margin-top: 24px;
+            color: #64748b;
+            font-size: 14px;
+        }
+        
+        .login-link a {
+            color: #8b5cf6;
+            text-decoration: none;
+            font-weight: bold;
+        }
+        
+        .login-link a:hover {
+            text-decoration: underline;
+        }
+        
+        .error-message {
+            background: #fee2e2;
+            color: #dc2626;
+            padding: 12px 16px;
+            border-radius: 16px;
+            margin-bottom: 20px;
+            text-align: center;
+            font-size: 13px;
+            display: none;
+            border-right: 4px solid #dc2626;
+        }
+        
+        .success-message {
+            background: #dcfce7;
+            color: #16a34a;
+            padding: 12px 16px;
+            border-radius: 16px;
+            margin-bottom: 20px;
+            text-align: center;
+            font-size: 13px;
+            display: none;
+            border-right: 4px solid #16a34a;
+        }
+        
+        @media (max-width: 640px) {
+            .register-card {
+                padding: 30px 20px;
+            }
+            
+            h1 {
+                font-size: 24px;
+            }
+            
+            .input-group input {
+                padding: 12px 44px 12px 14px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="register-card">
+        <div class="logo">
+            <div class="logo-circle">
+                <i class="fas fa-comment-dots"></i>
+            </div>
+            <h1>ثبت نام</h1>
+            <p class="subtitle">به خانواده الماس بپیوندید</p>
+        </div>
+        
+        <div id="errorMsg" class="error-message"></div>
+        <div id="successMsg" class="success-message"></div>
+        
+        <form id="registerForm">
+            <div class="input-group">
+                <i class="fas fa-phone-alt"></i>
+                <input type="tel" id="phone" placeholder="شماره تلفن (09123456789)" autocomplete="off">
+            </div>
+            
+            <div class="input-group">
+                <i class="fas fa-user"></i>
+                <input type="text" id="username" placeholder="نام کاربری" autocomplete="off">
+            </div>
+            
+            <div class="input-group">
+                <i class="fas fa-lock"></i>
+                <input type="password" id="password" placeholder="رمز عبور">
+            </div>
+            
+            <div class="input-group">
+                <i class="fas fa-lock"></i>
+                <input type="password" id="confirm_password" placeholder="تکرار رمز عبور">
+            </div>
+            
+            <button type="submit">
+                <i class="fas fa-user-plus"></i> ثبت نام
+            </button>
+        </form>
+        
+        <div class="login-link">
+            قبلاً ثبت نام کردید؟ <a href="login.html">ورود به حساب</a>
+        </div>
+    </div>
+
+    <script>
+        // حذف کاربر قبلی برای تست (اختیاری)
+        // localStorage.clear();
+        
+        document.getElementById('registerForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            // پاک کردن پیام‌های قبلی
+            document.getElementById('errorMsg').style.display = 'none';
+            document.getElementById('successMsg').style.display = 'none';
+            
+            const phone = document.getElementById('phone').value.trim();
+            const username = document.getElementById('username').value.trim();
+            const password = document.getElementById('password').value;
+            const confirm = document.getElementById('confirm_password').value;
+            
+            // اعتبارسنجی
+            if(!phone || !username || !password) {
+                showError('لطفاً همه فیلدها را پر کنید');
+                return;
+            }
+            
+            if(password !== confirm) {
+                showError('رمز عبور و تکرار آن مطابقت ندارند');
+                return;
+            }
+            
+            if(password.length < 4) {
+                showError('رمز عبور باید حداقل 4 کاراکتر باشد');
+                return;
+            }
+            
+            if(!/^09[0-9]{9}$/.test(phone)) {
+                showError('شماره تلفن باید با 09 شروع شود و 11 رقم باشد');
+                return;
+            }
+            
+            if(username.length < 3) {
+                showError('نام کاربری باید حداقل 3 کاراکتر باشد');
+                return;
+            }
+            
+            // غیرفعال کردن دکمه
+            const btn = document.querySelector('button');
+            const originalText = btn.innerHTML;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> در حال ثبت نام...';
+            btn.disabled = true;
+            
+            try {
+                // استفاده از مسیر مطلق برای جلوگیری از مشکل مسیردهی
+                const apiUrl = window.location.origin + '/messenger/backend/api/auth.php?action=register';
+                
+                console.log('Sending request to:', apiUrl);
+                console.log('Data:', {phone, username, password});
+                
+                const response = await fetch(apiUrl, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json'
+                    },
+                    body: JSON.stringify({phone, username, password})
+                });
+                
+                const data = await response.json();
+                console.log('Response:', data);
+                
+                if(data.success) {
+                    // ذخیره اطلاعات در localStorage
+                    localStorage.setItem('user', JSON.stringify(data.user));
+                    localStorage.setItem('token', data.token);
+                    
+                    showSuccess('ثبت نام با موفقیت انجام شد! در حال انتقال به صفحه چت...');
+                    
+                    // انتقال به صفحه چت بعد از 2 ثانیه
+                    setTimeout(() => {
+                        window.location.href = 'chat.html';
+                    }, 2000);
+                } else {
+                    showError(data.message || 'خطا در ثبت نام');
+                    btn.innerHTML = originalText;
+                    btn.disabled = false;
+                }
+            } catch(error) {
+                console.error('Error:', error);
+                showError('خطا در ارتباط با سرور. مطمئن شوید XAMPP در حال اجراست.');
+                btn.innerHTML = originalText;
+                btn.disabled = false;
+            }
+        });
+        
+        function showError(msg) {
+            const errorDiv = document.getElementById('errorMsg');
+            errorDiv.textContent = msg;
+            errorDiv.style.display = 'block';
+            setTimeout(() => {
+                errorDiv.style.display = 'none';
+            }, 4000);
+        }
+        
+        function showSuccess(msg) {
+            const successDiv = document.getElementById('successMsg');
+            successDiv.textContent = msg;
+            successDiv.style.display = 'block';
+        }
+        
+        // فرمت خودکار شماره تلفن
+        document.getElementById('phone').addEventListener('input', function(e) {
+            let value = this.value.replace(/[^0-9]/g, '');
+            if(value.length > 11) value = value.slice(0, 11);
+            this.value = value;
+        });
+        
+        // چک کردن قبلی - اگر قبلاً وارد شده بود
+        const user = localStorage.getItem('user');
+        if(user) {
+            if(confirm('شما قبلاً وارد شده اید. آیا می خواهید خارج شوید و دوباره ثبت نام کنید؟')) {
+                localStorage.clear();
+            } else {
+                window.location.href = 'chat.html';
+            }
+        }
+    </script>
+</body>
+</html>

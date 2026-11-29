@@ -1,0 +1,13 @@
+{
+    "name": "almas/messenger",
+    "description": "Almas Messenger with WebSocket",
+    "type": "project",
+    "require": {
+        "cboden/ratchet": "0.4.3"
+    },
+    "autoload": {
+        "psr-4": {
+            "Almas\\": "backend/"
+        }
+    }
+}

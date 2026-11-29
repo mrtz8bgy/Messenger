@@ -1,0 +1,1437 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>الماس چت - پیام رسان</title>
+        <link rel="stylesheet" href="css/all.min.css">
+    <link href="css/fontawesome.min.css" rel="stylesheet">
+    <link href="css/solid.min.css" rel="stylesheet">
+    <script src="js/jquery-3.6.0.min.js"></script>
+    <link rel="stylesheet" href="css/styles.css"> 
+    <script src="js/jquery-3.6.0.min.js"></script>
+
+    
+</head>
+<body>
+<div id="app" class="app">
+    <!-- سایدبار -->
+    <div class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <div class="sidebar-header-content">
+                <div class="user-info">
+                    <img id="userAvatar" class="user-avatar" src="../backend/uploads/avatar.png">
+                    <div>
+                        <div class="user-name" id="userName" ></div>
+                        <div class="user-status"><i class="fas fa-circle" style="color:#4ade80; font-size:10px;"></i> آنلاین</div>
+                    </div>
+                </div>
+                <div class="header-buttons">
+                    <button class="icon-btn" onclick="showAddFriendModal()" title="افزودن مخاطب"><i class="fas fa-user-plus"></i></button>
+                    <button class="icon-btn" onclick="showCreateGroupModal()" title="ساخت گروه"><i class="fas fa-users"></i></button>
+                    <button class="icon-btn" onclick="logout()" title="خروج"><i class="fas fa-sign-out-alt"></i></button>
+                </div>
+            </div>
+        </div>
+        
+        <div class="tabs-container">
+            <button class="tab-btn active" id="friendsTab" onclick="switchTab('friends')"><i class="fas fa-user-friends"></i> مخاطبین</button>
+            <button class="tab-btn" id="groupsTab" onclick="switchTab('groups')"><i class="fas fa-users"></i> گروه‌ها</button>
+        </div>
+        
+        <div class="search-box">
+            <div class="search-wrapper">
+                <i class="fas fa-search"></i>
+                <input type="text" class="search-input" id="searchInput" placeholder="جستجو..." onkeyup="searchChats()">
+            </div>
+        </div>
+        
+        <div class="chats-list custom-scroll" id="chatsList"></div>
+    </div>
+    
+    <!-- بخش چت -->
+    <div id="chat-main" class="chat-main">
+        <div id="emptyState" class="empty-state ">
+            <i class="fas fa-comment-dots fa-4x"></i>
+            <h3>پیام رسان الماس</h3>
+            <p>برای شروع چت، یک مخاطب یا گروه را انتخاب کنید</p>
+            <button id="empty-state-menu-btn" class="menu-btn" >نمایش سایدبار</button>
+        </div>
+        
+        <div id="chatContainer" style="display: none; flex-direction: column; height: 100%; overflow: hidden;">
+            <div class="chat-header">
+                <div class="chat-header-left">
+                    <button id="berger-menu-btn" class="menu-btn" onclick="toggleSidebar()"><i class="fas fa-bars"></i></button>
+                    <img id="chatAvatar" class="chat-header-avatar" src="../backend/uploads/avatar.png">
+                    <div>
+                        <div class="chat-header-name" id="chatName"></div>
+                        <div class="chat-header-status" id="chatStatus"></div>
+                        <div class="chat-typing-indicator" id="typingIndicator" style="font-size:12px; color:#34d399; margin-top:3px; display:none;"></div>
+                    </div>
+                </div>
+                <button id="groupInfoBtn" onclick="showEditGroupModal()" style="background:none; border:none; cursor:pointer; padding:8px; display:none;" title="تنظیمات گروه"><i class="fas fa-cog"></i></button>
+                <button onclick="showGroupInfo()" style="background:none; border:none; cursor:pointer; padding:8px;"><i class="fas fa-info-circle"></i></button>
+            </div>
+            
+            <div class="messages-container custom-scroll" id="messagesContainer"></div>
+            
+            <div class="input-area">
+                <div id="replyPreview" class="reply-preview" style="display:none; padding:10px; background:#f3f4f6; border-left:4px solid #3b82f6; margin-bottom:8px; border-radius:6px;">
+                    <div style="font-size:12px; color:#111; margin-bottom:4px;">پاسخ به پیام:</div>
+                    <div id="replyPreviewText" style="font-size:13px; color:#333;"></div>
+                    <button onclick="clearReplyMessage()" style="background:none; border:none; color:#ef4444; cursor:pointer; font-size:12px; margin-top:6px;">لغو پاسخ</button>
+                </div>
+                <div class="input-wrapper">
+                    <button class="attach-btn" onclick="toggleFileMenu()"><i class="fas fa-paperclip fa-lg"></i></button>
+                    <button class="mic-btn" id="micBtn" onclick="toggleVoiceRecording()"><i class="fas fa-microphone fa-lg"></i></button>
+                    <div class="input-field">
+                        <textarea id="messageInput" rows="1" placeholder="پیام خود را بنویسید..."></textarea>
+                    </div>
+                 <!--    <select id="selfDestructDuration" style="margin-right:8px; padding:8px; border:1px solid #ddd; border-radius:8px; background:#fff; font-size:13px;">
+                        <option value=""> ...</option>
+                        <option value="">بدون زمان</option>
+                        <option value="10">۱۰ ثانیه</option>
+                        <option value="30">۳۰ ثانیه</option>
+                        <option value="60">۱ دقیقه</option>
+                        <option value="300">۵ دقیقه</option>
+                        <option value="3600">۱ ساعت</option>
+                    </select> -->
+                    <button class="send-btn" onclick="sendMessage()"><i class="fas fa-paper-plane"></i></button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- دکمه اسکرول به پایین -->
+        <div class="scroll-down-btn" id="scrollDownBtn" onclick="scrollToBottom()">
+            <i class="fas fa-arrow-down"></i>
+        </div>
+    </div>
+</div>
+
+<!-- منوی آپلود فایل -->
+<div class="file-menu" id="fileMenu">
+    <button onclick="uploadFile('image')"><i class="fas fa-image"></i> تصویر</button>
+    <button onclick="uploadFile('video')"><i class="fas fa-video"></i> ویدیو</button>
+    <button onclick="uploadFile('document')"><i class="fas fa-file-alt"></i> سند / فایل</button>
+</div>
+
+<!-- مودال افزودن مخاطب -->
+<div id="addFriendModal" class="modal">
+    <div class="modal-content">
+        <h3>افزودن مخاطب جدید</h3>
+        <input type="tel" id="friendPhone" placeholder="شماره تلفن مخاطب">
+        <div class="modal-buttons">
+            <button class="btn-cancel" onclick="closeModal('addFriendModal')">انصراف</button>
+            <button class="btn-submit" onclick="addFriend()">افزودن</button>
+        </div>
+    </div>
+</div>
+
+<!-- مودال ساخت گروه -->
+<div id="groupModal" class="modal">
+    <div class="modal-content" style="max-height: 80vh; overflow-y: auto;">
+        <h3>ساخت گروه جدید</h3>
+        <input type="text" id="groupName" placeholder="نام گروه" required>
+        <textarea id="groupDesc" placeholder="توضیحات" rows="2"></textarea>
+        <select id="groupType">
+            <option value="group">گروه عادی (همه می‌توانند پیام بفرستند)</option>
+            <option value="channel">کانال (فقط مدیر می‌تواند پیام بفرستد)</option>
+        </select>
+        
+        <div style="margin-top: 15px;">
+            <label style="display: block; margin-bottom: 10px; font-weight: bold;">انتخاب اعضا:</label>
+            <input type="text" id="searchMembersInput" placeholder="جستجو در مخاطبین..." style="width: 100%; padding: 8px; margin-bottom: 10px; border: 1px solid #ddd; border-radius: 5px;">
+            <div id="membersList" style="border: 1px solid #ddd; border-radius: 5px; max-height: 250px; overflow-y: auto; padding: 10px;">
+                <div style="text-align: center; color: #999; padding: 20px;">در حال بارگذاری...</div>
+            </div>
+        </div>
+        
+        <div style="margin-top: 10px; padding: 10px; background: #f5f5f5; border-radius: 5px;">
+            <span style="font-size: 12px; color: #666;">اعضای انتخاب شده: </span>
+            <div id="selectedMembersDisplay" style="margin-top: 5px; min-height: 30px;">
+                <span style="color: #999;">هیچ عضوی انتخاب نشده</span>
+            </div>
+        </div>
+        
+        <div class="modal-buttons">
+            <button class="btn-cancel" onclick="closeModal('groupModal')">انصراف</button>
+            <button class="btn-submit" onclick="createGroup()">ایجاد</button>
+        </div>
+    </div>
+</div>
+
+<!-- مودال تنظیمات گروه -->
+<div id="editGroupModal" class="modal">
+    <div class="modal-content" style="max-height: 80vh; overflow-y: auto;">
+        <h3>تنظیمات گروه</h3>
+        <input type="text" id="editGroupName" placeholder="نام گروه">
+        <textarea id="editGroupDesc" placeholder="توضیحات" rows="2"></textarea>
+        
+        <div style="margin-top: 15px;">
+            <label style="display: block; margin-bottom: 10px; font-weight: bold;">اعضای گروه:</label>
+            <input type="text" id="searchEditMembersInput" placeholder="جستجو در اعضا..." style="width: 100%; padding: 8px; margin-bottom: 10px; border: 1px solid #ddd; border-radius: 5px;">
+            <div id="editMembersList" style="border: 1px solid #ddd; border-radius: 5px; max-height: 250px; overflow-y: auto; padding: 10px;">
+                <div style="text-align: center; color: #999; padding: 20px;">در حال بارگذاری...</div>
+            </div>
+        </div>
+        
+        <div style="margin-top: 15px;">
+            <label style="display: block; margin-bottom: 10px; font-weight: bold;">اضافه کردن اعضای جدید:</label>
+            <input type="text" id="searchNewMembersInput" placeholder="جستجو در مخاطبین..." style="width: 100%; padding: 8px; margin-bottom: 10px; border: 1px solid #ddd; border-radius: 5px;">
+            <div id="newMembersList" style="border: 1px solid #ddd; border-radius: 5px; max-height: 250px; overflow-y: auto; padding: 10px;">
+                <div style="text-align: center; color: #999; padding: 20px;">در حال بارگذاری...</div>
+            </div>
+        </div>
+        
+        <div class="modal-buttons">
+            <button class="btn-cancel" onclick="closeModal('editGroupModal')">انصراف</button>
+            <button class="btn-delete" style="background: #ef4444; color: white;" onclick="deleteGroup()">حذف گروه</button>
+            <button class="btn-submit" onclick="updateGroup()">ذخیره</button>
+        </div>
+    </div>
+</div>
+
+<!-- مودال فوروارد پیام -->
+<div id="forwardMessageModal" class="modal">
+    <div class="modal-content" style="max-height: 80vh; overflow-y: auto;">
+        <h3>فوروارد پیام</h3>
+        <div style="margin-bottom: 10px; color: #555;">انتخاب مخاطبین برای ارسال پیام:</div>
+        <div id="forwardRecipientsList" style="border: 1px solid #ddd; border-radius: 5px; max-height: 260px; overflow-y: auto; padding: 10px;">
+            <div style="text-align: center; color: #999; padding: 20px;">در حال بارگذاری...</div>
+        </div>
+        <div class="modal-buttons">
+            <button class="btn-cancel" onclick="closeModal('forwardMessageModal')">انصراف</button>
+            <button class="btn-submit" onclick="sendForwardedMessage()">ارسال</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    let currentUser = null;
+    let currentChatId = null;
+    let currentChatName = null;
+    let currentChatType = null;
+    let currentGroupOwner = null; // سازنده گروه فعلی
+    let messageInterval = null;
+    let mediaRecorder = null;
+    let audioChunks = [];
+    let isRecording = false;
+    let selectedGroupMembers = []; // اعضای انتخاب شده برای گروه جدید
+    let allFriendsForGroup = []; // تمام مخاطبین برای انتخاب
+    let editGroupMembers = []; // اعضای گروه جاری برای ویرایش
+    let editGroupNewMembers = []; // اعضای جدید برای افزودن به گروه
+    let replyToMessage = null;
+    let typingTimer = null;
+    let typingPollInterval = null;
+    let currentForwardMessageId = null;
+    let forwardRecipients = [];
+    
+    $(document).ready(function() {
+        const userData = localStorage.getItem('user');
+        if (!userData) {
+            window.location.href = 'login.html';
+            return;
+        }
+        currentUser = JSON.parse(userData);
+        
+        $('#userName').text(currentUser.username || currentUser.name || 'کاربر');
+        $('#userAvatar').attr('src', '../backend/uploads/' + (currentUser.avatar || 'avatar.png'));
+        
+        console.log('Current User ID:', currentUser.id);
+        
+        loadFriends();
+        loadGroups();
+        startPolling();
+        
+        $('#messagesContainer').on('scroll', function() {
+            const container = this;
+            const isNearBottom = container.scrollHeight - container.scrollTop() - container.clientHeight < 100;
+            if (isNearBottom) {
+                $('#scrollDownBtn').removeClass('show');
+            } else {
+                $('#scrollDownBtn').addClass('show');
+            }
+        });
+    });
+
+    $(document).ready(function() {
+    const userData = localStorage.getItem('user');
+    if (userData) {
+        currentUser = JSON.parse(userData);
+        
+        const fullName = currentUser.username || currentUser.name || 'کاربر';
+        const shortName = fullName.length > 7 ? fullName.substring(0, 7) + '...' : fullName;
+        
+        $('#userName').text(shortName).attr('title', fullName);
+        $('#userAvatar').attr('src', '../backend/uploads/' + (currentUser.avatar || 'avatar.png'));
+    }
+});
+    
+    function scrollToBottom() {
+        const container = $('#messagesContainer')[0];
+        container.scrollTop = container.scrollHeight;
+        $('#scrollDownBtn').removeClass('show');
+    }
+    
+    // نمایش منوی کشویی
+    function toggleDropdown(btn, event) {
+        if(event) event.stopPropagation();
+        const dropdown = $(btn).siblings('.message-dropdown');
+        $('.message-dropdown').not(dropdown).removeClass('show');
+        dropdown.toggleClass('show');
+        return false;
+    }
+    
+    // بستن منوها با کلیک بیرون
+    $(document).on('click', function() {
+        $('.message-dropdown').removeClass('show');
+    });
+    $("#app").on('click', function(e) {
+        if ((!!($('#sidebar').hasClass('open')))) {
+            toggleSidebar()
+        }
+    });
+    $("#sidebar").on('click', function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+    });
+    $("#berger-menu-btn").on('click', function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+    });
+
+    
+    $("#empty-state-menu-btn").on('click', function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        if (!(!!($('#sidebar').hasClass('open')))) {
+            toggleSidebar()
+        }
+    });
+    
+    // حذف پیام
+    async function deleteMessage(messageId, isGroup = false) {
+        if (!confirm('آیا از حذف این پیام مطمئن هستید؟')) return;
+        
+        try {
+            let url = isGroup ? '../backend/api/groups.php?action=deleteMessage' : '../backend/api/messages.php?action=deleteMessage';
+            const res = await fetch(url, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ message_id: messageId, chat_id: currentChatId, user_id: currentUser.id })
+            });
+            const data = await res.json();
+            if (data.success) {
+                showNotification('✅ پیام با موفقیت حذف شد');
+                loadMessages();
+            } else {
+                showNotification(data.message || '❌ خطا در حذف پیام', true);
+            }
+        } catch(e) {
+            showNotification('❌ خطا در ارتباط با سرور', true);
+        }
+    }
+    
+    // ویرایش پیام
+    function editMessage(messageId, currentText, element) {
+        const bubble = $(element).closest('.bubble');
+        const textDiv = bubble.find('.message-text');
+        const originalText = textDiv.text();
+        
+        const editHtml = `
+            <div class="edit-container">
+                <textarea class="edit-message-input" rows="2">${escapeHtml(originalText)}</textarea>
+                <div class="edit-actions">
+                    <button class="edit-save" onclick="saveEditedMessage(${messageId}, this)">💾 ذخیره</button>
+                    <button class="edit-cancel" onclick="cancelEdit(this, '${escapeHtml(originalText)}')">❌ انصراف</button>
+                </div>
+            </div>
+        `;
+        
+        textDiv.html(editHtml);
+    }
+    
+    async function saveEditedMessage(messageId, btn) {
+    const container = $(btn).closest('.edit-container');
+    const newText = container.find('.edit-message-input').val().trim();
+    
+    if (!newText) {
+        showNotification('متن پیام نمی‌تواند خالی باشد', true);
+        return;
+    }
+    
+    // تعیین URL بر اساس نوع چت
+    let url = '';
+    let bodyData = {};
+    
+    if (currentChatType === 'private') {
+        url = '../backend/api/messages.php?action=editMessage';
+        bodyData = { 
+            message_id: messageId, 
+            message: newText, 
+            chat_id: currentChatId,
+            user_id: currentUser.id 
+        };
+    } else {
+        url = '../backend/api/groups.php?action=editMessage';
+        bodyData = { 
+            message_id: messageId, 
+            message: newText, 
+            group_id: currentChatId,  // ← مهم: باید group_id باشد
+            user_id: currentUser.id 
+        };
+    }
+    
+    console.log('Saving edit - URL:', url, 'Body:', bodyData);
+    
+    try {
+        const res = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(bodyData)
+        });
+        
+        const data = await res.json();
+        console.log('Edit response:', data);
+        
+        if (data.success) {
+            showNotification('✅ پیام با موفقیت ویرایش شد');
+            await loadMessages();
+        } else {
+            showNotification(data.message || '❌ خطا در ویرایش پیام', true);
+        }
+    } catch(e) {
+        console.error('Edit error:', e);
+        showNotification('❌ خطا در ارتباط با سرور', true);
+    }
+}
+    
+    function cancelEdit(btn, originalText) {
+        const container = $(btn).closest('.edit-container');
+        container.html(escapeHtml(originalText));
+    }
+    
+    // ========== بارگذاری مخاطبین ==========
+    async function loadFriends() {
+        try {
+            const res = await fetch('../backend/api/friends.php?action=list&user_id=' + currentUser.id);
+            const data = await res.json();
+            if (data.success) renderFriends(data.friends);
+        } catch(e) { console.error(e); }
+    }
+    
+    function renderFriends(friends) {
+        if (!$('#friendsTab').hasClass('active')) return;
+        const container = $('#chatsList');
+        container.empty();
+        if (friends.length === 0) {
+            container.html(`<div class="empty-state"><i class="fas fa-user-friends"></i><p>مخاطبی وجود ندارد</p></div>`);
+            return;
+        }
+        friends.forEach(f => {
+            container.append(`
+                <div class="chat-item" onclick="openChat(${f.id}, '${escapeHtml(f.username)}', 'private')">
+                    <img src="../backend/uploads/${f.avatar || 'avatar.png'}" class="chat-avatar">
+                    <div class="chat-info">
+                        <div class="chat-name">${escapeHtml(f.username)}</div>
+                        <div class="chat-last-msg">${f.is_online ? '🟢 آنلاین' : '⚫ آفلاین'}</div>
+                    </div>
+                </div>
+            `);
+        });
+    }
+    
+    // ========== بارگذاری گروه‌ها ==========
+    async function loadGroups() {
+        try {
+            const res = await fetch('../backend/api/groups.php?action=list&user_id=' + currentUser.id);
+            const data = await res.json();
+            if (data.success) renderGroups(data.groups);
+        } catch(e) { console.error(e); }
+    }
+    
+    function renderGroups(groups) {
+        if (!$('#groupsTab').hasClass('active')) return;
+        const container = $('#chatsList');
+        container.empty();
+        if (groups.length === 0) {
+            container.html(`<div class="empty-state"><i class="fas fa-users"></i><p>گروهی وجود ندارد</p></div>`);
+            return;
+        }
+        groups.forEach(g => {
+            container.append(`
+                <div class="chat-item" onclick="openChat(${g.id}, '${escapeHtml(g.name)}', 'group', ${g.owner_id})">
+                    <i class="fas fa-users" style="font-size:40px; color:#8b5cf6;"></i>
+                    <div class="chat-info">
+                        <div class="chat-name">${escapeHtml(g.name)}</div>
+                        <div class="chat-last-msg">${g.member_count || 0} عضو</div>
+                    </div>
+                </div>
+            `);
+        });
+    }
+    
+    // ========== باز کردن چت ==========
+    function openChat(id, name, type, owner_id = null) {
+        currentChatId = id;
+        currentChatName = name;
+        currentChatType = type;
+        currentGroupOwner = owner_id;
+        
+        $('#chatName').text(name);
+        
+        // اگر گروه است، اطلاعات اعضا را بگیر
+        if (type === 'group') {
+            loadGroupMembersInfo();
+        } else {
+            $('#chatStatus').text('پیام خصوصی');
+        }
+        
+        $('#emptyState').hide();
+        $('#chatContainer').show();
+        
+        // نمایش/مخفی کردن دکمه تنظیمات گروه
+        if (type === 'group' && owner_id === currentUser.id) {
+            // نمایش دکمه تنظیمات برای owner
+            $('#groupInfoBtn').show();
+        } else {
+            $('#groupInfoBtn').hide();
+        }
+        
+        if (window.innerWidth <= 768) {
+            $('#sidebar').removeClass('open');
+        }
+        
+        stopTypingPolling();
+        loadMessages();
+        startTypingPolling();
+    }
+    
+    async function loadGroupMembersInfo() {
+        try {
+            const res = await fetch(`../backend/api/groups.php?action=getGroupInfo&group_id=${currentChatId}&user_id=${currentUser.id}`);
+            const data = await res.json();
+            if (data.success) {
+                const members = data.members || [];
+                const onlineCount = members.filter(m => m.is_online).length;
+                const totalCount = members.length;
+                $('#chatStatus').html(`گروه • ${onlineCount} از ${totalCount} آنلاین`);
+            }
+        } catch(e) {
+            console.error(e);
+            $('#chatStatus').text('گروه');
+        }
+    }
+    
+    // ========== بارگذاری پیام‌ها ==========
+    async function loadMessages() {
+        if (!currentChatId) return;
+        
+        try {
+            let url = '';
+            if (currentChatType === 'private') {
+                url = `../backend/api/messages.php?action=get&with=${currentChatId}&user_id=${currentUser.id}`;
+            } else {
+                url = `../backend/api/groups.php?action=getMessages&group_id=${currentChatId}&user_id=${currentUser.id}`;
+            }
+            
+            const res = await fetch(url);
+            const data = await res.json();
+            
+            if (data.success && data.messages) {
+                renderMessages(data.messages);
+            }
+        } catch(e) { console.error(e); }
+    }
+    
+  function renderMessages(messages) {
+    const container = $('#messagesContainer');
+    const wasAtBottom = container[0].scrollHeight - container.scrollTop() - container.innerHeight() < 50;
+    container.empty();
+    
+    if (messages.length === 0) {
+        container.html('<div class="empty-state"><i class="fas fa-comment"></i><p>اولین پیام را ارسال کنید</p></div>');
+        return;
+    }
+    
+    messages.forEach(msg => {
+        const isMine = (parseInt(msg.sender_id) === parseInt(currentUser.id));
+        let fileHtml = '';
+        let replyHtml = '';
+        let statusHtml = '';
+
+        // پیام پاسخ داده شده
+        if (msg.reply_message) {
+            replyHtml = `
+                <div class="reply-preview" style="border-right: 3px solid #60a5fa; padding-right: 8px; margin-bottom: 8px; font-size: 13px; color: #374151; background: #f8fafc; border-radius: 8px;">
+                    <div style="font-weight: bold; margin-bottom: 4px;">پاسخ به ${escapeHtml(msg.reply_sender_name || 'پیام')}:</div>
+                    <div>${escapeHtml(msg.reply_message)}</div>
+                </div>
+            `;
+        }
+
+        // فایل ضمیمه شده
+        if (msg.file_path) {
+            const fileExt = msg.file_path.split('.').pop().toLowerCase();
+            const fileUrl = '/messenger/backend/uploads/' + msg.file_path;
+            
+            if (['jpg', 'jpeg', 'png', 'gif', 'webp', 'bmp'].includes(fileExt)) {
+                fileHtml = `<img src="${fileUrl}" class="message-image" onclick="window.open(this.src)" loading="lazy">`;
+            } else if (['mp4', 'webm', 'ogg', 'avi', 'mov'].includes(fileExt)) {
+                fileHtml = `<video src="${fileUrl}" class="message-video" controls></video>`;
+            } else if (['mp3', 'wav', 'ogg', 'm4a'].includes(fileExt)) {
+                fileHtml = `<div class="audio-player"><audio src="${fileUrl}" controls></audio></div>`;
+            } else {
+                const fileName = msg.file_path.split('/').pop();
+                fileHtml = `<div class="file-message"><i class="fas fa-file"></i><a href="${fileUrl}" download>${fileName}</a></div>`;
+            }
+        }
+
+        // وضعیت خوانده شدن (فقط برای پیام‌های خود کاربر)
+        if (isMine) {
+            const isRead = msg.is_read === 1 || msg.is_read === '1';
+            statusHtml = `<span class="message-status" style="margin-left:8px; color:${isRead ? '#22c55e' : '#9ca3af'};">${isRead ? '✔✔' : '✔'}</span>`;
+        }
+
+        // اصلاح: فرستنده در راست (sent)، گیرنده در چپ (received)
+        const messageClass = isMine ? 'received' : 'sent';
+        
+        // نام فرستنده - فقط برای پیام‌های دریافتی نمایش داده شود
+        const senderName = !isMine ? `<div class="sender-name">${escapeHtml(msg.sender_name || 'کاربر')}</div>` : '';
+
+        const messageHtml = `
+            <div class="message ${messageClass}">
+                <div class="bubble">
+                    <div class="bubble-header" style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+                        <div style="display:flex; align-items:center; gap:8px; flex:1;">
+                            ${replyHtml}
+                        </div>
+                        <div style="display:flex; align-items:center; gap:6px;">
+                            <button class="small-action-btn" onclick="setReplyMessage(${msg.id})" title="پاسخ">↩️</button>
+                            <button class="small-action-btn" onclick="showForwardModal(${msg.id})" title="فوروارد">📤</button>
+                            ${statusHtml}
+                            ${isMine ? `
+                                <div style="position:relative;">
+                                    <button class="message-menu-btn" onclick="toggleDropdown(this, event)"><i class="fas fa-ellipsis-v"></i></button>
+                                    <div class="message-dropdown">
+                                        <button class="edit-btn" onclick="editMessage(${msg.id}, \`${escapeHtml(msg.message || '')}\`, this)"><i class="fas fa-edit"></i> ✏️ ویرایش</button>
+                                        <button class="delete-btn" onclick="deleteMessage(${msg.id}, ${currentChatType === 'group'})"><i class="fas fa-trash"></i> 🗑️ حذف</button>
+                                    </div>
+                                </div>
+                            ` : ''}
+                        </div>
+                    </div>
+                    ${senderName}
+                    <div class="message-text">${msg.message ? escapeHtml(msg.message) : ''}</div>
+                    ${fileHtml}
+                    <div class="time">${formatTime(msg.created_at)}</div>
+                </div>
+            </div>
+        `;
+        container.append(messageHtml);
+    });
+    
+    if (wasAtBottom) {
+        scrollToBottom();
+    }
+}
+    function setReplyMessage(messageId) {
+        replyToMessage = messageId;
+        $('#replyPreviewText').text('در حال پاسخ به پیام انتخاب‌شده');
+        $('#replyPreview').show();
+    }
+
+    function clearReplyMessage() {
+        replyToMessage = null;
+        $('#replyPreviewText').text('');
+        $('#replyPreview').hide();
+    }
+
+    async function showForwardModal(messageId) {
+        currentForwardMessageId = messageId;
+        forwardRecipients = [];
+        $('#forwardRecipientsList').html('<div style="text-align:center;color:#999;padding:20px;">در حال بارگذاری مخاطبین...</div>');
+        $('#forwardMessageModal').addClass('active');
+        await loadForwardRecipients();
+    }
+
+    async function loadForwardRecipients() {
+        try {
+            const res = await fetch(`../backend/api/friends.php?action=list&user_id=${currentUser.id}`);
+            const data = await res.json();
+            if (!data.success) {
+                $('#forwardRecipientsList').html('<div style="text-align:center;color:#999;padding:20px;">خطا در بارگذاری مخاطبین</div>');
+                return;
+            }
+            const list = data.friends || [];
+            if (list.length === 0) {
+                $('#forwardRecipientsList').html('<div style="text-align:center;color:#999;padding:20px;">مخاطبی برای فوروارد وجود ندارد</div>');
+                return;
+            }
+            const html = list.map(friend => `
+                <label style="display:flex; align-items:center; justify-content:space-between; padding:8px; border-bottom:1px solid #eee;">
+                    <span>${escapeHtml(friend.username)} (${escapeHtml(friend.phone)})</span>
+                    <input type="checkbox" value="${friend.id}" onchange="toggleForwardRecipient(${friend.id}, this.checked)">
+                </label>
+            `).join('');
+            $('#forwardRecipientsList').html(html);
+        } catch(e) {
+            $('#forwardRecipientsList').html('<div style="text-align:center;color:#999;padding:20px;">خطا در بارگذاری مخاطبین</div>');
+        }
+    }
+
+    function toggleForwardRecipient(userId, checked) {
+        if (checked) {
+            if (!forwardRecipients.includes(userId)) forwardRecipients.push(userId);
+        } else {
+            forwardRecipients = forwardRecipients.filter(id => id !== userId);
+        }
+    }
+
+    async function sendForwardedMessage() {
+        if (!currentForwardMessageId || forwardRecipients.length === 0) {
+            showNotification('ابتدا مخاطب یا مخاطبین را انتخاب کنید', true);
+            return;
+        }
+        try {
+            const res = await fetch('../backend/api/messages.php?action=forward', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ message_id: currentForwardMessageId, receiver_ids: forwardRecipients, user_id: currentUser.id })
+            });
+            const data = await res.json();
+            if (data.success) {
+                showNotification('پیام با موفقیت فوروارد شد');
+                closeModal('forwardMessageModal');
+            } else {
+                showNotification(data.message || 'خطا در فوروارد پیام', true);
+            }
+        } catch(e) {
+            showNotification('خطا در ارتباط با سرور', true);
+        }
+    }
+
+    async function setTypingStatus(isTyping) {
+        if (!currentChatId) return;
+        try {
+            await fetch(`../backend/api/messages.php?action=typingStatus`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ chat_type: currentChatType, chat_id: currentChatId, is_typing: isTyping, user_id: currentUser.id })
+            });
+        } catch(e) { console.error(e); }
+    }
+
+    async function getTypingStatus() {
+        if (!currentChatId) return;
+        try {
+            const res = await fetch(`../backend/api/messages.php?action=getTypingStatus&chat_type=${currentChatType}&chat_id=${currentChatId}&user_id=${currentUser.id}`);
+            const data = await res.json();
+            if (data.success) {
+                if (data.typing && data.typing.length > 0) {
+                    const names = data.typing.map(u => u.username).join(', ');
+                    $('#typingIndicator').text(`${names} در حال نوشتن است...`).show();
+                } else {
+                    $('#typingIndicator').hide();
+                }
+            }
+        } catch(e) {
+            console.error(e);
+        }
+    }
+
+    function startTypingPolling() {
+        clearInterval(typingPollInterval);
+        getTypingStatus();
+        typingPollInterval = setInterval(getTypingStatus, 2500);
+    }
+
+    function stopTypingPolling() {
+        clearInterval(typingPollInterval);
+    }
+
+    // ========== ارسال پیام ==========
+   async function sendMessage() {
+    const message = $('#messageInput').val().trim();
+    if (!message || !currentChatId) return;
+    
+    const sendBtn = $('.send-btn');
+    sendBtn.prop('disabled', true);
+    sendBtn.css('opacity', '0.5');
+    
+    try {
+        let url = '', body = {};
+        if (currentChatType === 'private') {
+            url = '../backend/api/messages.php?action=send';
+            body = { receiver_id: currentChatId, message: message, reply_to: replyToMessage, user_id: currentUser.id };
+        } else {
+            url = '../backend/api/groups.php?action=send';
+            body = { group_id: currentChatId, message: message, reply_to: replyToMessage, user_id: currentUser.id }; // ← مهم: user_id باید ارسال شود
+        }
+        
+        const res = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(body)
+        });
+        
+        const data = await res.json();
+        console.log('Send response:', data); // برای دیباگ
+        
+        if (data.success) {
+            $('#messageInput').val('');
+            clearReplyMessage();
+            await setTypingStatus(false);
+            await loadMessages();
+            scrollToBottom();
+        } else {
+            showNotification(data.message || 'خطا در ارسال پیام', true);
+        }
+    } catch(e) {
+        console.error('Send error:', e);
+        showNotification('خطا در ارتباط با سرور', true);
+    } finally {
+        sendBtn.prop('disabled', false);
+        sendBtn.css('opacity', '1');
+    }
+}
+    
+    // ========== آپلود فایل ==========
+    function toggleFileMenu() {
+        $('#fileMenu').toggleClass('active');
+        setTimeout(() => $('#fileMenu').removeClass('active'), 5000);
+    }
+    
+    async function uploadFile(type) {
+        const input = document.createElement('input');
+        input.type = 'file';
+        if (type === 'image') input.accept = 'image/*';
+        else if (type === 'video') input.accept = 'video/*';
+        else input.accept = '*/*';
+        
+        input.onchange = async (e) => {
+            const file = e.target.files[0];
+            if (!file || !currentChatId) return;
+            
+            showNotification(`در حال ارسال ${file.name}...`);
+            
+            const formData = new FormData();
+            formData.append('file', file);
+            formData.append('type', type);
+            formData.append('chat_id', currentChatId);
+            formData.append('chat_type', currentChatType);
+            formData.append('user_id', currentUser.id);
+            
+            try {
+                const res = await fetch('../backend/api/upload.php', { method: 'POST', body: formData });
+                const data = await res.json();
+                if (data.success) {
+                    showNotification(`فایل ${file.name} ارسال شد`);
+                    await loadMessages();
+                    scrollToBottom();
+                } else {
+                    showNotification(data.message || 'خطا در آپلود', true);
+                }
+            } catch(error) {
+                showNotification('خطا در ارتباط با سرور', true);
+            }
+        };
+        input.click();
+        $('#fileMenu').removeClass('active');
+    }
+    
+    // ========== پیام صوتی ==========
+    async function toggleVoiceRecording() {
+        if (!isRecording) {
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                mediaRecorder = new MediaRecorder(stream);
+                audioChunks = [];
+                
+                mediaRecorder.ondataavailable = e => audioChunks.push(e.data);
+                mediaRecorder.onstop = async () => {
+                    const audioBlob = new Blob(audioChunks, { type: 'audio/webm' });
+                    const formData = new FormData();
+                    formData.append('audio', audioBlob, 'voice.webm');
+                    formData.append('chat_id', currentChatId);
+                    formData.append('chat_type', currentChatType);
+                    formData.append('user_id', currentUser.id);
+                    
+                    showNotification('در حال ارسال پیام صوتی...');
+                    
+                    try {
+                        const res = await fetch('../backend/api/upload.php?action=audio', { method: 'POST', body: formData });
+                        const data = await res.json();
+                        if (data.success) {
+                            showNotification('پیام صوتی ارسال شد');
+                            await loadMessages();
+                            scrollToBottom();
+                        } else {
+                            showNotification('خطا در ارسال پیام صوتی', true);
+                        }
+                    } catch(e) {
+                        showNotification('خطا در ارتباط با سرور', true);
+                    }
+                    
+                    stream.getTracks().forEach(track => track.stop());
+                    $('#micBtn').removeClass('recording');
+                    isRecording = false;
+                };
+                
+                mediaRecorder.start();
+                isRecording = true;
+                $('#micBtn').addClass('recording');
+                
+                setTimeout(() => {
+                    if (mediaRecorder && mediaRecorder.state === 'recording') {
+                        mediaRecorder.stop();
+                    }
+                }, 30000);
+            } catch(error) {
+                showNotification('دسترسی به میکروفون امکان پذیر نیست', true);
+            }
+        } else {
+            if (mediaRecorder && mediaRecorder.state === 'recording') {
+                mediaRecorder.stop();
+            }
+        }
+    }
+    
+    // ========== افزودن مخاطب ==========
+    async function addFriend() {
+        const phone = $('#friendPhone').val().trim();
+        if (!phone) {
+            showNotification('شماره تلفن را وارد کنید', true);
+            return;
+        }
+        
+        try {
+            const res = await fetch('../backend/api/friends.php?action=add', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ phone: phone, user_id: currentUser.id })
+            });
+            const data = await res.json();
+            
+            if (data.success) {
+                showNotification('مخاطب با موفقیت اضافه شد');
+                closeModal('addFriendModal');
+                $('#friendPhone').val('');
+                loadFriends();
+            } else {
+                showNotification(data.message || 'خطا در افزودن مخاطب', true);
+            }
+        } catch(e) {
+            showNotification('خطا در ارتباط با سرور', true);
+        }
+    }
+    
+    // ========== ساخت گروه ==========
+    async function createGroup() {
+        const name = $('#groupName').val().trim();
+        if (!name) {
+            showNotification('نام گروه را وارد کنید', true);
+            return;
+        }
+        
+        const type = $('#groupType').val();
+        const memberIds = selectedGroupMembers.map(m => m.id);
+        
+        try {
+            const res = await fetch('../backend/api/groups.php?action=create', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ 
+                    name: name, 
+                    description: $('#groupDesc').val(), 
+                    type: type,
+                    user_id: currentUser.id,
+                    members: memberIds
+                })
+            });
+            const data = await res.json();
+            
+            if (data.success) {
+                showNotification('گروه با موفقیت ساخته شد');
+                closeModal('groupModal');
+                $('#groupName').val('');
+                $('#groupDesc').val('');
+                $('#groupType').val('group');
+                selectedGroupMembers = [];
+                updateSelectedMembersDisplay();
+                loadGroups();
+                switchTab('groups');
+            } else {
+                showNotification(data.message || 'خطا در ساخت گروه', true);
+            }
+        } catch(e) {
+            showNotification('خطا در ارتباط با سرور', true);
+        }
+    }
+    
+    // ========== توابع کمکی ==========
+    function startPolling() {
+        if (messageInterval) clearInterval(messageInterval);
+        messageInterval = setInterval(() => {
+            if (currentChatId) {
+                loadMessages();
+                // بروز رسانی اطلاعات گروه
+                if (currentChatType === 'group') {
+                    loadGroupMembersInfo();
+                }
+            }
+        }, 20000);
+    }
+    
+    function switchTab(tab) {
+        $('.tab-btn').removeClass('active');
+        if (tab === 'friends') {
+            $('#friendsTab').addClass('active');
+            loadFriends();
+        } else {
+            $('#groupsTab').addClass('active');
+            loadGroups();
+        }
+    }
+    
+    function searchChats() {
+        const query = $('#searchInput').val().toLowerCase();
+        $('.chat-item').each(function() {
+            const name = $(this).find('.chat-name').text().toLowerCase();
+            $(this).toggle(name.includes(query));
+        });
+    }
+    
+    function toggleSidebar() {
+        $('#sidebar').toggleClass('open');
+    }
+    
+    function showAddFriendModal() { $('#addFriendModal').addClass('active'); }
+    
+    async function showCreateGroupModal() { 
+        selectedGroupMembers = [];
+        allFriendsForGroup = [];
+        updateSelectedMembersDisplay(); // ریست کردن نمایش اعضا
+        
+        // بارگذاری مخاطبین
+        try {
+            const res = await fetch('../backend/api/friends.php?action=list&user_id=' + currentUser.id);
+            const data = await res.json();
+            if (data.success) {
+                allFriendsForGroup = data.friends || [];
+                renderGroupMembersList(allFriendsForGroup);
+            }
+        } catch(e) { 
+            console.error(e);
+            showNotification('خطا در بارگذاری مخاطبین', true);
+        }
+        
+        $('#groupModal').addClass('active'); 
+    }
+    
+    function renderGroupMembersList(friends) {
+        const container = $('#membersList');
+        container.empty();
+        
+        if (friends.length === 0) {
+            container.html('<div style="padding: 20px; text-align: center; color: #999;">مخاطبی برای اضافه کردن وجود ندارد</div>');
+            return;
+        }
+        
+        friends.forEach(friend => {
+            const isSelected = selectedGroupMembers.some(m => m.id === friend.id);
+            const html = `
+                <div style="padding: 10px; border-bottom: 1px solid #eee; display: flex; align-items: center; cursor: pointer;" 
+                     onclick="toggleGroupMember(${friend.id}, '${escapeHtml(friend.username)}')">
+                    <input type="checkbox" ${isSelected ? 'checked' : ''} style="margin-left: 10px; cursor: pointer;">
+                    <img src="../backend/uploads/${friend.avatar || 'avatar.png'}" style="width: 35px; height: 35px; border-radius: 50%; margin-right: 10px; object-fit: cover;">
+                    <div>
+                        <div style="font-weight: bold;">${escapeHtml(friend.username)}</div>
+                        <div style="font-size: 12px; color: #999;">${friend.phone}</div>
+                    </div>
+                </div>
+            `;
+            container.append(html);
+        });
+        
+        // تنظیم event handler جستجو بعد از render
+        $('#searchMembersInput').off('keyup').on('keyup', function() {
+            const query = $(this).val().toLowerCase();
+            const filtered = allFriendsForGroup.filter(f => 
+                f.username.toLowerCase().includes(query) || 
+                f.phone.includes(query)
+            );
+            renderGroupMembersListStatic(filtered);
+        });
+    }
+    
+    function renderGroupMembersListStatic(friends) {
+        const container = $('#membersList');
+        container.empty();
+        
+        if (friends.length === 0) {
+            container.html('<div style="padding: 20px; text-align: center; color: #999;">مخاطبی برای اضافه کردن وجود ندارد</div>');
+            return;
+        }
+        
+        friends.forEach(friend => {
+            const isSelected = selectedGroupMembers.some(m => m.id === friend.id);
+            const html = `
+                <div style="padding: 10px; border-bottom: 1px solid #eee; display: flex; align-items: center; cursor: pointer;" 
+                     onclick="toggleGroupMember(${friend.id}, '${escapeHtml(friend.username)}')">
+                    <input type="checkbox" ${isSelected ? 'checked' : ''} style="margin-left: 10px; cursor: pointer;">
+                    <img src="../backend/uploads/${friend.avatar || 'avatar.png'}" style="width: 35px; height: 35px; border-radius: 50%; margin-right: 10px; object-fit: cover;">
+                    <div>
+                        <div style="font-weight: bold;">${escapeHtml(friend.username)}</div>
+                        <div style="font-size: 12px; color: #999;">${friend.phone}</div>
+                    </div>
+                </div>
+            `;
+            container.append(html);
+        });
+    }
+    
+    function toggleGroupMember(memberId, memberName) {
+        const friend = allFriendsForGroup.find(f => f.id === memberId);
+        const index = selectedGroupMembers.findIndex(m => m.id === memberId);
+        
+        if (index >= 0) {
+            selectedGroupMembers.splice(index, 1);
+        } else {
+            selectedGroupMembers.push({id: memberId, username: memberName, ...friend});
+        }
+        
+        renderGroupMembersList(allFriendsForGroup);
+        updateSelectedMembersDisplay();
+    }
+    
+    function updateSelectedMembersDisplay() {
+        const display = $('#selectedMembersDisplay');
+        if (selectedGroupMembers.length === 0) {
+            display.html('<span style="color: #999;">هیچ عضوی انتخاب نشده</span>');
+        } else {
+            const tags = selectedGroupMembers.map(m => 
+                `<span style="display: inline-block; background: #667eea; color: white; padding: 4px 10px; border-radius: 15px; margin: 3px; font-size: 12px;">
+                    ${escapeHtml(m.username)}
+                    <span onclick="removeGroupMember(${m.id})" style="cursor: pointer; margin-right: 5px;">×</span>
+                </span>`
+            ).join('');
+            display.html(tags);
+        }
+    }
+    
+    function removeGroupMember(memberId) {
+        selectedGroupMembers = selectedGroupMembers.filter(m => m.id !== memberId);
+        renderGroupMembersList(allFriendsForGroup);
+        updateSelectedMembersDisplay();
+    }
+    
+    async function showEditGroupModal() {
+        if (!currentChatId || currentChatType !== 'group') return;
+        
+        editGroupMembers = [];
+        editGroupNewMembers = [];
+        
+        // بارگذاری اطلاعات گروه
+        try {
+            const res = await fetch(`../backend/api/groups.php?action=getGroupInfo&group_id=${currentChatId}&user_id=${currentUser.id}`);
+            const data = await res.json();
+            if (data.success) {
+                const group = data.group;
+                currentGroupOwner = group.owner_id || currentGroupOwner;
+                $('#editGroupName').val(group.name);
+                $('#editGroupDesc').val(group.description || '');
+                
+                // بارگذاری اعضای فعلی
+                editGroupMembers = data.members || [];
+                renderEditGroupMembers();
+                
+                // بارگذاری مخاطبین برای افزودن
+                const friendsRes = await fetch('../backend/api/friends.php?action=list&user_id=' + currentUser.id);
+                const friendsData = await friendsRes.json();
+                if (friendsData.success) {
+                    const currentMemberIds = editGroupMembers.map(m => m.id);
+                    const nonMembers = (friendsData.friends || []).filter(f => !currentMemberIds.includes(f.id));
+                    editGroupNewMembers = nonMembers;
+                    renderNewMembersToAdd();
+                }
+                
+                $('#editGroupModal').addClass('active');
+            }
+        } catch(e) {
+            console.error(e);
+            showNotification('خطا در بارگذاری اطلاعات گروه', true);
+        }
+    }
+    
+    function renderEditGroupMembers() {
+        const container = $('#editMembersList');
+        container.empty();
+        
+        if (editGroupMembers.length === 0) {
+            container.html('<div style="padding: 20px; text-align: center; color: #999;">هیچ عضوی در گروه نیست</div>');
+            return;
+        }
+        
+        editGroupMembers.forEach(member => {
+            const isMemberOwner = member.id === currentGroupOwner;
+            const html = `
+                <div style="padding: 10px; border-bottom: 1px solid #eee; display: flex; align-items: center; justify-content: space-between;">
+                    <div style="display: flex; align-items: center; flex: 1;">
+                        <img src="../backend/uploads/${member.avatar || 'avatar.png'}" style="width: 35px; height: 35px; border-radius: 50%; margin-right: 10px; object-fit: cover;">
+                        <div>
+                            <div style="font-weight: bold;">
+                                ${escapeHtml(member.username)}
+                                ${isMemberOwner ? '<span style="font-size:11px; background:#667eea; color:white; padding:2px 6px; border-radius:3px; margin-right:5px;">مالک</span>' : ''}
+                                ${member.is_online ? '<span style="color:green; font-size:12px;">🟢 آنلاین</span>' : '<span style="color:gray; font-size:12px;">⚫ آفلاین</span>'}
+                            </div>
+                            <div style="font-size: 12px; color: #999;">${member.phone}</div>
+                        </div>
+                    </div>
+                    ${!isMemberOwner ? `<button onclick="removeGroupMemberFromGroup(${member.id})" style="background:#ef4444; color:white; border:none; padding:5px 10px; border-radius:5px; cursor:pointer;">حذف</button>` : ''}
+                </div>
+            `;
+            container.append(html);
+        });
+    }
+    
+    function renderNewMembersToAdd() {
+        const container = $('#newMembersList');
+        container.empty();
+        
+        if (editGroupNewMembers.length === 0) {
+            container.html('<div style="padding: 20px; text-align: center; color: #999;">تمام مخاطبین عضو گروه هستند</div>');
+            return;
+        }
+        
+        editGroupNewMembers.forEach(friend => {
+            const html = `
+                <div style="padding: 10px; border-bottom: 1px solid #eee; display: flex; align-items: center; justify-content: space-between;">
+                    <div style="display: flex; align-items: center; flex: 1;">
+                        <img src="../backend/uploads/${friend.avatar || 'avatar.png'}" style="width: 35px; height: 35px; border-radius: 50%; margin-right: 10px; object-fit: cover;">
+                        <div>
+                            <div style="font-weight: bold;">${escapeHtml(friend.username)}</div>
+                            <div style="font-size: 12px; color: #999;">${friend.phone}</div>
+                        </div>
+                    </div>
+                    <button onclick="addMemberToGroup(${friend.id}, '${escapeHtml(friend.username)}')" style="background:#10b981; color:white; border:none; padding:5px 10px; border-radius:5px; cursor:pointer;">افزودن</button>
+                </div>
+            `;
+            container.append(html);
+        });
+        
+        // جستجو در اعضای جدید
+        $('#searchNewMembersInput').off('keyup').on('keyup', function() {
+            const query = $(this).val().toLowerCase();
+            const filtered = editGroupNewMembers.filter(f => 
+                f.username.toLowerCase().includes(query) || 
+                f.phone.includes(query)
+            );
+            renderNewMembersListStatic(filtered);
+        });
+    }
+    
+    function renderNewMembersListStatic(friends) {
+        const container = $('#newMembersList');
+        container.empty();
+        
+        if (friends.length === 0) {
+            container.html('<div style="padding: 20px; text-align: center; color: #999;">مخاطبی یافت نشد</div>');
+            return;
+        }
+        
+        friends.forEach(friend => {
+            const html = `
+                <div style="padding: 10px; border-bottom: 1px solid #eee; display: flex; align-items: center; justify-content: space-between;">
+                    <div style="display: flex; align-items: center; flex: 1;">
+                        <img src="../backend/uploads/${friend.avatar || 'avatar.png'}" style="width: 35px; height: 35px; border-radius: 50%; margin-right: 10px; object-fit: cover;">
+                        <div>
+                            <div style="font-weight: bold;">${escapeHtml(friend.username)}</div>
+                            <div style="font-size: 12px; color: #999;">${friend.phone}</div>
+                        </div>
+                    </div>
+                    <button onclick="addMemberToGroup(${friend.id}, '${escapeHtml(friend.username)}')" style="background:#10b981; color:white; border:none; padding:5px 10px; border-radius:5px; cursor:pointer;">افزودن</button>
+                </div>
+            `;
+            container.append(html);
+        });
+    }
+    
+    async function addMemberToGroup(memberId, memberName) {
+        try {
+            const res = await fetch('../backend/api/groups.php?action=addMember', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ 
+                    group_id: currentChatId, 
+                    member_id: memberId,
+                    user_id: currentUser.id
+                })
+            });
+            const data = await res.json();
+            if (data.success) {
+                showNotification(`${memberName} با موفقیت اضافه شد`);
+                // حذف از لیست افزودن و اضافه به لیست اعضا
+                editGroupNewMembers = editGroupNewMembers.filter(f => f.id !== memberId);
+                const addedMember = editGroupNewMembers.find(f => f.id === memberId);
+                editGroupMembers.push({id: memberId, username: memberName, is_online: false, avatar: null, phone: ''});
+                renderEditGroupMembers();
+                renderNewMembersToAdd();
+            } else {
+                showNotification(data.message || 'خطا در افزودن عضو', true);
+            }
+        } catch(e) {
+            showNotification('خطا در ارتباط با سرور', true);
+        }
+    }
+    
+    async function removeGroupMemberFromGroup(memberId) {
+        if (!confirm('آیا می‌خواهید این عضو را از گروه حذف کنید؟')) return;
+        
+        try {
+            const res = await fetch('../backend/api/groups.php?action=removeMember', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ 
+                    group_id: currentChatId, 
+                    member_id: memberId,
+                    user_id: currentUser.id
+                })
+            });
+            const data = await res.json();
+            if (data.success) {
+                showNotification('عضو با موفقیت حذف شد');
+                editGroupMembers = editGroupMembers.filter(m => m.id !== memberId);
+                renderEditGroupMembers();
+                // افزودن به لیست افزودن
+                const removedMember = editGroupNewMembers.find(f => f.id === memberId);
+                if (!removedMember && editGroupMembers.length > 0) {
+                    const memberToAdd = editGroupMembers.find(m => m.id === memberId);
+                    if (memberToAdd) {
+                        editGroupNewMembers.push(memberToAdd);
+                        renderNewMembersToAdd();
+                    }
+                }
+            } else {
+                showNotification(data.message || 'خطا در حذف عضو', true);
+            }
+        } catch(e) {
+            showNotification('خطا در ارتباط با سرور', true);
+        }
+    }
+    
+    async function updateGroup() {
+        const name = $('#editGroupName').val().trim();
+        if (!name) {
+            showNotification('نام گروه را وارد کنید', true);
+            return;
+        }
+        
+        try {
+            const res = await fetch('../backend/api/groups.php?action=update', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ 
+                    group_id: currentChatId,
+                    name: name,
+                    description: $('#editGroupDesc').val(),
+                    user_id: currentUser.id
+                })
+            });
+            const data = await res.json();
+            if (data.success) {
+                showNotification('گروه با موفقیت بروز شد');
+                currentChatName = name;
+                $('#chatName').text(name);
+                closeModal('editGroupModal');
+                loadGroups();
+            } else {
+                showNotification(data.message || 'خطا در بروز رسانی گروه', true);
+            }
+        } catch(e) {
+            showNotification('خطا در ارتباط با سرور', true);
+        }
+    }
+    
+    async function deleteGroup() {
+        if (!confirm('آیا مطمئن هستید که می‌خواهید این گروه را حذف کنید؟ این کار قابل بازگشت نیست.')) return;
+        
+        try {
+            const res = await fetch('../backend/api/groups.php?action=delete', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ 
+                    group_id: currentChatId,
+                    user_id: currentUser.id
+                })
+            });
+            const data = await res.json();
+            if (data.success) {
+                showNotification('گروه با موفقیت حذف شد');
+                closeModal('editGroupModal');
+                currentChatId = null;
+                currentChatName = null;
+                currentChatType = null;
+                currentGroupOwner = null;
+                $('#chatContainer').hide();
+                $('#emptyState').show();
+                loadGroups();
+            } else {
+                showNotification(data.message || 'خطا در حذف گروه', true);
+            }
+        } catch(e) {
+            showNotification('خطا در ارتباط با سرور', true);
+        }
+    }
+    
+    function showGroupInfo() { showNotification(`اطلاعات ${currentChatName}`); }
+    function logout() { localStorage.clear(); window.location.href = 'login.html'; }
+    function closeModal(id) { 
+        $('#' + id).removeClass('active');
+        // ریست کردن اطلاعات گروه هنگام بستن modal
+        if (id === 'groupModal') {
+            selectedGroupMembers = [];
+            allFriendsForGroup = [];
+            $('#searchMembersInput').val('');
+        }
+    }
+    
+    function showNotification(msg, isError = false) {
+        const notif = $(`<div class="notification ${isError ? 'error' : ''}">${msg}</div>`);
+        $('body').append(notif);
+        setTimeout(() => notif.remove(), 3000);
+    }
+    
+    function formatTime(ts) {
+        if (!ts) return '';
+        const date = new Date(ts);
+        return date.toLocaleTimeString('fa-IR', { hour: '2-digit', minute: '2-digit' });
+    }
+    
+    function escapeHtml(text) {
+        if (!text) return '';
+        return $('<div>').text(text).html();
+    }
+    
+    $('#messageInput').on('keypress', function(e) {
+        if (e.which === 13 && !e.shiftKey) {
+            e.preventDefault();
+            sendMessage();
+        }
+    });
+
+    $('#messageInput').on('input', function() {
+        if (!currentChatId) return;
+        setTypingStatus(true);
+        clearTimeout(typingTimer);
+        typingTimer = setTimeout(() => setTypingStatus(false), 1500);
+    });
+    
+    $(document).on('click', function(e) {
+        if (!$(e.target).closest('.attach-btn').length && !$(e.target).closest('.file-menu').length) {
+            $('#fileMenu').removeClass('active');
+        }
+    });
+</script>
+</body>
+</html>

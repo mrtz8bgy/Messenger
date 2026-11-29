@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Test API</title>
+    <meta charset="UTF-8">
+    <style>
+        body { font-family: monospace; padding: 20px; direction: ltr; }
+        button { padding: 10px 20px; margin: 5px; cursor: pointer; }
+        pre { background: #f0f0f0; padding: 15px; border-radius: 8px; overflow-x: auto; }
+        .error { color: red; }
+        .success { color: green; }
+    </style>
+</head>
+<body>
+    <h2>📡 Testing APIs - Messenger</h2>
+    
+    <div>
+        <button onclick="testSendMessage()">📤 Test Send Message</button>
+        <button onclick="testGetMessages()">📥 Test Get Messages</button>
+        <button onclick="testGetUsers()">👥 Test Get Users</button>
+        <button onclick="testGetFriends()">👫 Test Get Friends</button>
+        <button onclick="testCreateGroup()">👥 Test Create Group</button>
+        <button onclick="testSendGroupMessage()">💬 Test Send Group Message</button>
+    </div>
+    
+    <h3>Result:</h3>
+    <pre id="result">Click a button to test...</pre>
+
+    <script>
+        const API_BASE = '/messenger/backend/api/';
+        
+        async function testSendMessage() {
+            showResult('⏳ Sending message...');
+            try {
+                const response = await fetch(API_BASE + 'messages.php?action=send', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        receiver_id: 2,
+                        message: 'Hello from API test! ' + new Date().toLocaleTimeString()
+                    })
+                });
+                const data = await response.json();
+                showResult(JSON.stringify(data, null, 2), data.success);
+            } catch(error) {
+                showResult('Error: ' + error.message, false);
+            }
+        }
+        
+        async function testGetMessages() {
+            showResult('⏳ Fetching messages...');
+            try {
+                const response = await fetch(API_BASE + 'messages.php?action=get&with=2');
+                const data = await response.json();
+                showResult(JSON.stringify(data, null, 2), data.success);
+            } catch(error) {
+                showResult('Error: ' + error.message, false);
+            }
+        }
+        
+        async function testGetUsers() {
+            showResult('⏳ Fetching users...');
+            try {
+                const response = await fetch(API_BASE + 'messages.php?action=getUsers');
+                const data = await response.json();
+                showResult(JSON.stringify(data, null, 2), data.success);
+            } catch(error) {
+                showResult('Error: ' + error.message, false);
+            }
+        }
+        
+        async function testGetFriends() {
+            showResult('⏳ Fetching friends...');
+            try {
+                const response = await fetch(API_BASE + 'friends.php?action=list');
+                const data = await response.json();
+                showResult(JSON.stringify(data, null, 2), data.success);
+            } catch(error) {
+                showResult('Error: ' + error.message, false);
+            }
+        }
+        
+        async function testCreateGroup() {
+            showResult('⏳ Creating group...');
+            try {
+                const response = await fetch(API_BASE + 'groups.php?action=create', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        name: 'Test Group ' + new Date().getTime(),
+                        description: 'This is a test group',
+                        type: 'group'
+                    })
+                });
+                const data = await response.json();
+                showResult(JSON.stringify(data, null, 2), data.success);
+            } catch(error) {
+                showResult('Error: ' + error.message, false);
+            }
+        }
+        
+        async function testSendGroupMessage() {
+            showResult('⏳ Sending group message...');
+            try {
+                const response = await fetch(API_BASE + 'groups.php?action=send', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        group_id: 1,
+                        message: 'Test group message! ' + new Date().toLocaleTimeString()
+                    })
+                });
+                const data = await response.json();
+                showResult(JSON.stringify(data, null, 2), data.success);
+            } catch(error) {
+                showResult('Error: ' + error.message, false);
+            }
+        }
+        
+        function showResult(msg, isSuccess = null) {
+            const pre = document.getElementById('result');
+            pre.textContent = msg;
+            pre.className = isSuccess === true ? 'success' : (isSuccess === false ? 'error' : '');
+        }
+    </script>
+</body>
+</html>
